@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indian Art Forms Through Time</title>
+  <script src="https://unpkg.com/lucide-icons@latest"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ea580c;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ea580c;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-8">
+
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-4xl font-bold text-center mb-2 text-orange-900">
+      Indian Art Forms Through Time
+    </h1>
+    <p class="text-center text-orange-700 mb-12">
+      Explore the rich heritage of Indian artistic traditions
+    </p>
+
+    <!-- Main Display Card -->
+    <div id="mainCard" class="rounded-2xl shadow-2xl p-8 text-white mb-8 transform transition-all duration-500">
+      <div class="text-center mb-6">
+        <span id="progress" class="inline-block bg-white bg-opacity-20 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+        </span>
+        <h2 id="artName" class="text-3xl font-bold mb-2"></h2>
+        <p id="artPeriod" class="text-xl opacity-90"></p>
+      </div>
+      <p id="artDescription" class="text-lg leading-relaxed text-center"></p>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+      <div class="flex items-center gap-4 mb-4">
+        <button
+          id="prevBtn"
+          class="p-2 rounded-full bg-orange-100 hover:bg-orange-200 transition-colors"
+          aria-label="Previous">
+          <svg class="w-6 h-6 text-orange-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+
+        <input
+          id="slider"
+          type="range"
+          min="0"
+          class="flex-1 h-2 bg-orange-200 rounded-lg appearance-none cursor-pointer slider">
+        
+        <button
+          id="nextBtn"
+          class="p-2 rounded-full bg-orange-100 hover:bg-orange-200 transition-colors"
+          aria-label="Next">
+          <svg class="w-6 h-6 text-orange-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Timeline Dots -->
+    <div id="dots" class="flex justify-between items-center mb-8"></div>
+
+    <!-- All Periods Overview -->
+    <div id="overview" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </div>
+
+  <script>
+    const artForms = [
+      { period: "3000-1500 BCE", name: "Indus Valley Art", description: "Bronze sculptures, pottery, and seals featuring intricate designs and animal motifs from the Harappan civilization.", color: "bg-amber-600" },
+      { period: "1500-500 BCE", name: "Vedic Art", description: "Early rock paintings, ritual objects, and the foundation of classical Indian artistic traditions.", color: "bg-orange-600" },
+      { period: "300 BCE-500 CE", name: "Mauryan & Gupta Art", description: "Ashoka pillars, Buddhist stupas, Ajanta cave paintings, and classical sculpture reaching its zenith.", color: "bg-red-600" },
+      { period: "600-1200 CE", name: "Temple Architecture", description: "Elaborate temple complexes like Khajuraho, Konark Sun Temple, and Dravidian architecture flourishing.", color: "bg-pink-600" },
+      { period: "1200-1700 CE", name: "Mughal Miniatures", description: "Persian-influenced miniature paintings, intricate manuscripts, and architectural marvels like the Taj Mahal.", color: "bg-purple-600" },
+      { period: "1500-1800 CE", name: "Rajput & Pahari Paintings", description: "Vibrant regional painting styles depicting mythology, court life, and nature with bold colors.", color: "bg-indigo-600" },
+      { period: "1850-1947", name: "Bengal School", description: "Revival of traditional Indian art led by artists like Ravi Varma, Abanindranath Tagore, and Nandalal Bose.", color: "bg-blue-600" },
+      { period: "1947-Present", name: "Contemporary Indian Art", description: "Modern and contemporary artists like M.F. Husain, S.H. Raza blending traditional and modern techniques.", color: "bg-teal-600" }
+    ];
+
+    let currentIndex = 0;
+    const mainCard = document.getElementById('mainCard');
+    const artName = document.getElementById('artName');
+    const artPeriod = document.getElementById('artPeriod');
+    const artDescription = document.getElementById('artDescription');
+    const progress = document.getElementById('progress');
+    const slider = document.getElementById('slider');
+    const dotsContainer = document.getElementById('dots');
+    const overview = document.getElementById('overview');
+
+    slider.max = artForms.length - 1;
+
+    function render() {
+      const currentArt = artForms[currentIndex];
+      mainCard.className = `${currentArt.color} rounded-2xl shadow-2xl p-8 text-white mb-8 transform transition-all duration-500`;
+      artName.textContent = currentArt.name;
+      artPeriod.textContent = currentArt.period;
+      artDescription.textContent = currentArt.description;
+      progress.textContent = `${currentIndex + 1} of ${artForms.length}`;
+      slider.value = currentIndex;
+      slider.style.background = `linear-gradient(to right, #ea580c ${(currentIndex / (artForms.length - 1)) * 100}%, #fed7aa ${(currentIndex / (artForms.length - 1)) * 100}%)`;
+
+      // Dots
+      dotsContainer.innerHTML = '';
+      artForms.forEach((art, index) => {
+        const btn = document.createElement('button');
+        btn.className = "flex flex-col items-center group";
+        btn.innerHTML = `
+          <div class="w-4 h-4 rounded-full transition-all duration-300 ${index === currentIndex ? art.color + ' scale-150 shadow-lg' : 'bg-gray-300 hover:bg-gray-400'}"></div>
+          <span class="text-xs mt-2 text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">${art.period.split('-')[0]}</span>
+        `;
+        btn.addEventListener('click', () => {
+          currentIndex = index;
+          render();
+        });
+        dotsContainer.appendChild(btn);
+      });
+
+      // Overview
+      overview.innerHTML = '';
+      artForms.forEach((art, index) => {
+        const btn = document.createElement('button');
+        btn.className = `text-left p-4 rounded-lg transition-all duration-300 ${index === currentIndex ? art.color + ' text-white shadow-lg scale-105' : 'bg-white hover:shadow-md'}`;
+        btn.innerHTML = `
+          <h3 class="font-bold mb-1 ${index === currentIndex ? 'text-white' : 'text-gray-800'}">${art.name}</h3>
+          <p class="text-sm ${index === currentIndex ? 'text-white opacity-90' : 'text-gray-600'}">${art.period}</p>
+        `;
+        btn.addEventListener('click', () => {
+          currentIndex = index;
+          render();
+        });
+        overview.appendChild(btn);
+      });
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      currentIndex = currentIndex > 0 ? currentIndex - 1 : artForms.length - 1;
+      render();
+    });
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      currentIndex = currentIndex < artForms.length - 1 ? currentIndex + 1 : 0;
+      render();
+    });
+    slider.addEventListener('input', (e) => {
+      currentIndex = parseInt(e.target.value);
+      render();
+    });
+
+    render();
+  </script>
+
+</body>
+</html>
